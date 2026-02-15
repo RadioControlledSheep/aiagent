@@ -3,7 +3,9 @@ from functions.write_file import write_file
 
 def test():
     result = write_file("calculator", "lorem.txt", "wait, this isn't lorem ipsum")
-    print('Result of write_file("calculator", "lorem.txt", "wait, this is...')
+    print(
+        'Result of write_file("calculator", "lorem.txt", "wait, this isn\'t lorem ipsum"'
+    )
     print(result)
     result = write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")
     print('write_file("calculator", "pkg/morelorem.txt", "lorem ipsum dolor sit amet")')

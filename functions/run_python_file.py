@@ -1,6 +1,8 @@
 import os
 import subprocess
 
+from google.genai import types
+
 
 def run_python_file(working_directory, file_path, args=None):
     try:
@@ -17,7 +19,7 @@ def run_python_file(working_directory, file_path, args=None):
         command = ["python", abs_file_path]
         if args:
             for arg in args:
-                command.extend(arg)
+                command.append(arg)
 
         result = subprocess.run(
             command, cwd=abs_working_dir, capture_output=True, text=True, timeout=30
@@ -25,7 +27,7 @@ def run_python_file(working_directory, file_path, args=None):
 
         output_text = "\n"
         if result.returncode != 0:
-            output_text += f"Process exited with code {return_code}\n"
+            output_text += f"Process exited with code {result.returncode}\n"
         if not result.stdout and not result.stderr:
             output_text += "No output produced"
         if result.stdout:
@@ -36,3 +38,26 @@ def run_python_file(working_directory, file_path, args=None):
         return output_text
     except Exception as e:
         return f"Error: executing python file: {e}"
+
+
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Executes a specified Python file with any optional arguments",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="File path to the file to be executed, relative to the working directory",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                items=types.Schema(
+                    type=types.Type.STRING,
+                ),
+                description="An array composed of the arguments to pass to the Python file, with the default being none",
+            ),
+        },
+        required=["file_path"],
+    ),
+)

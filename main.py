@@ -25,7 +25,15 @@ def main():
     if args.verbose:
         print(f"User prompt: {args.user_prompt}\n")
 
-    generate_content(client, messages, args.verbose)
+    final_response_received = False
+    for i in range(20):  ## New Loop
+        final_response_received = generate_content(client, messages, args.verbose)
+        if final_response_received:
+            break
+
+    if not final_response_received:
+        print("No final response received after 20 tries")
+        exit(1)
 
 
 def generate_content(client, messages, verbose):
@@ -43,10 +51,14 @@ def generate_content(client, messages, verbose):
         print("Prompt tokens:", response.usage_metadata.prompt_token_count)
         print("Response tokens:", response.usage_metadata.candidates_token_count)
 
+    if response.candidates:  ## New appends all preveious messages to message list
+        for candidate in response.candidates:
+            messages.append(candidate.content)
     if not response.function_calls:
-        print("Response:")
+        print("Final Response:")
         print(response.text)
-        return
+
+        return True
 
     function_responses = []
     for function_call in response.function_calls:
@@ -61,6 +73,10 @@ def generate_content(client, messages, verbose):
             print(f"-> {result.parts[0].function_response.response}")
         function_responses.append(result.parts[0])
 
+        messages.append(
+            types.Content(role="user", parts=function_responses)
+        )  ##appends neded function calls to message list too
+
 
 if __name__ == "__main__":
-    main()+++++
+    main()
